@@ -69,12 +69,15 @@ structured_data
 EOF
 ) | tr "\n" ' ' | sed 's/ $//')
 
-if [[ -n "$missing_plugins" ]]; then
-    new_plugins_line="$plugins_orig $missing_plugins"
-
-    ckan config-tool "$config" -e \
-                          "ckan.plugins = $new_plugins_line"
-fi
+# Theme templates must take priority over the harvest extension's templates.
+new_plugins_line="ioos_theme"
+for plugin in $plugins_orig $missing_plugins; do
+    if [[ "$plugin" != "ioos_theme" ]]; then
+        new_plugins_line+=" $plugin"
+    fi
+done
+ckan config-tool "$config" -e \
+                      "ckan.plugins = $new_plugins_line"
 
 ckan config-tool "$config" "ckan.tracking_enabled = true"
 if [[ "$google_analytics_enabled" = true ]]; then
